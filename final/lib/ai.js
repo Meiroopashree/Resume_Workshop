@@ -28,7 +28,7 @@ ${resumeText}
 async function callGemini(prompt) {
   const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
     body: JSON.stringify({
@@ -36,14 +36,28 @@ async function callGemini(prompt) {
       generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
     }),
   });
+  if (res.status === 429) throw new Error("The AI is busy right now (rate limit). Please wait 30 seconds and try again.");
   if (!res.ok) throw new Error(`Gemini request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   return data?.candidates?.[0]?.content?.parts?.[0]?.text;
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Free-tier AI keys allow very few requests per second. On a 429 (rate limit)
+// we wait and try again a couple of times before giving up.
+async function fetchWithRetry(url, options, retries = 3) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, options);
+    if (res.status !== 429 || attempt >= retries) return res;
+    const retryAfter = Number(res.headers.get("retry-after"));
+    await sleep(retryAfter > 0 ? retryAfter * 1000 : 1500 * (attempt + 1));
+  }
+}
+
 async function callMistral(prompt) {
   const model = process.env.MISTRAL_MODEL || "mistral-small-latest";
-  const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+  const res = await fetchWithRetry("https://api.mistral.ai/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -56,6 +70,7 @@ async function callMistral(prompt) {
       temperature: 0.4,
     }),
   });
+  if (res.status === 429) throw new Error("The AI is busy right now (rate limit). Please wait 30 seconds and try again.");
   if (!res.ok) throw new Error(`Mistral request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   return data?.choices?.[0]?.message?.content;
