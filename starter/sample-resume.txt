@@ -1,0 +1,26 @@
+ARJUN KUMAR
+Chennai, India | arjun.k@email.com | github.com/arjunk
+
+EDUCATION
+B.E. Computer Science and Engineering, ABC Engineering College — CGPA 7.8 (2023–2027)
+
+SKILLS
+HTML, CSS, JavaScript, React, Node.js, MySQL, Git, C, Python (basic)
+
+PROJECTS
+Library Management System — Java, MySQL
+- Built a desktop app to issue and return books for the college library.
+
+Weather App — React
+- Shows current weather using a public API.
+
+Portfolio Website — HTML, CSS
+- Personal website with my projects and contact form.
+
+CERTIFICATIONS
+- Python for Beginners (online course)
+- Web Development Bootcamp (online course)
+
+ACHIEVEMENTS
+- Participated in college symposium coding contest
+- Member of the college coding club
